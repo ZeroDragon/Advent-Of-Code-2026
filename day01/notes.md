@@ -11,4 +11,7 @@ más comunes** de la lista y **multiplicarlos** entre sí.
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+Los **tres IDs menos comunes** de la misma lista, multiplicados entre sí.
+
+- Ejemplo: 45, 78 y 55 → 45 × 78 × 55 = 193050.
+- Respuesta: ⭐ ⭐.
