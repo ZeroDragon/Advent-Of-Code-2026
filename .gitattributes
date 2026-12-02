@@ -1,0 +1,4 @@
+# Los inputs reales nunca viven en el repo: el filtro clean los reduce a ~50%
+# al hacer commit. Configura el filtro local (una vez por clon):
+#   git config filter.aocinput.clean "node scripts/truncate-input.mjs"
+day*/input.txt filter=aocinput

@@ -18,4 +18,17 @@ Progreso de Zero Dragon — Node.js (sin dependencias).
 Estilo: StandardJS (sin semicolons) — `npm run lint` / `npm run lint:fix`.
 Módulos ESM (`"type": "module"`), extensiones `.mjs`.
 
-No se hace push hasta que termine el evento global.
+## Inputs truncados al 50%
+
+Por el espíritu del evento, los inputs completos **no se suben al repo**:
+un filtro `clean` de git (`.gitattributes` → `filter=aocinput`) reduce
+cada `dayNN/input.txt` a ~50% (líneas completas hasta la mitad de los
+bytes; inputs de una sola línea se cortan a mitad) en cada commit. El
+input completo vive solo en el working tree local.
+
+El filtro se configura por clonación (una vez):
+
+    git config filter.aocinput.clean "node scripts/truncate-input.mjs"
+
+Nota: no hagas `git checkout -- dayNN/input.txt` — perderías el input
+completo local (se puede re-descargar de adventofcode.com).
