@@ -13,4 +13,16 @@ distancia del salto (1–6).
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+Hay que **reordenar** los colores del mismo programa para **maximizar** la
+distancia total (el robot siempre inicia en rojo).
+
+- El greedy "elige el salto más lejano en cada paso" NO es óptimo
+  (`roygbvroygbvroygbv` → 103 real; el greedy daría 67).
+- Planteamiento: distancia de un paso = `6 - ((a-b) mod 6)`; maximizar la
+  distancia = minimizar la suma de costes `(a-b) mod 6`.
+- El óptimo agrupa cada color en un bloque contiguo; el orden de los bloques
+  se resuelve con DP sobre subconjuntos (≤ 6 colores). Verificado contra un
+  DP exacto por fuerza bruta en ~800 casos aleatorios sin divergencias.
+- Ejemplos: `rybryb` → 32, `vrvbvg` → 33, `groovyyoyo` → 55,
+  `roygbvroygbvroygbv` → 103.
+- Respuesta: ⭐.
