@@ -1,0 +1,19 @@
+{
+  "name": "advent-of-code-2026",
+  "version": "1.0.0",
+  "description": "Advent of Code 2026 - Zero Dragon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "standard",
+    "lint:fix": "standard --fix",
+    "day01": "node day01/solution.mjs",
+    "day02": "node day02/solution.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "standard": "^17.1.2"
+  }
+}
