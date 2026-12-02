@@ -9,7 +9,6 @@ distancia del salto (1–6).
 
 - Pregunta: ¿distancia total recorrida al terminar el programa?
 - Ejemplos: `obbvb` → 16, `roygbv` → 11, `vbgyor` → 30, `vvvvvv` → 35.
-- Respuesta: ⭐.
 
 ## Parte 2
 
@@ -25,4 +24,6 @@ distancia total (el robot siempre inicia en rojo).
   DP exacto por fuerza bruta en ~800 casos aleatorios sin divergencias.
 - Ejemplos: `rybryb` → 32, `vrvbvg` → 33, `groovyyoyo` → 55,
   `roygbvroygbvroygbv` → 103.
-- Respuesta: ⭐.
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
