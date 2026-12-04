@@ -9,7 +9,8 @@
     "lint:fix": "standard --fix",
     "day01": "node day01/solution.mjs",
     "day02": "node day02/solution.mjs",
-    "day03": "node day03/solution.mjs"
+    "day03": "node day03/solution.mjs",
+    "day04": "node day04/solution.mjs"
   },
   "engines": {
     "node": ">=20"
