@@ -24,4 +24,14 @@ lista.
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+Todo el "documento" era **un solo barcode gigante**: se concatenan todas las
+líneas quitando los saltos y se busca el periodo mínimo consistente de esa
+cadena única (mismo algoritmo de la parte 1, iterando solo sobre posiciones
+conocidas para que sea rápido en 24k caracteres).
+
+- Ejemplo del enunciado: el documento de 14 líneas unido pide mínimo 16
+  instrucciones (p. ej. `rrovbrgogryybvro`).
+- Pregunta: ¿mínimo de instrucciones para el barcode gigante?
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.

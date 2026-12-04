@@ -10,17 +10,22 @@ const barcodes = readInputLines(import.meta.url)
 
 function minInstructions (code) {
   const L = code.length
+  const known = []
+  for (let i = 0; i < L; i++) {
+    if (code[i] !== '?') known.push(i)
+  }
+  if (known.length === 0) return 1
   for (let k = 1; k <= L; k++) {
-    const known = new Array(k).fill('')
+    const first = new Int32Array(k).fill(-1)
     let ok = true
-    for (let i = 0; i < L && ok; i++) {
-      const ch = code[i]
-      if (ch === '?') continue
-      const r = i % k
-      if (known[r] === '') {
-        known[r] = ch
-      } else if (known[r] !== ch) {
+    for (let t = 0; t < known.length; t++) {
+      const p = known[t]
+      const r = p % k
+      if (first[r] === -1) {
+        first[r] = p
+      } else if (code[p] !== code[first[r]]) {
         ok = false // two different known colors share a residue class
+        break
       }
     }
     if (ok) return k
@@ -35,7 +40,9 @@ function part1 () {
 }
 
 function part2 () {
-  return null // TODO: se desbloquea al resolver la parte 1
+  // Part 2: the whole "list" was ONE barcode with stray newlines — join
+  // every line and find its minimum consistent period.
+  return minInstructions(barcodes.join(''))
 }
 
 // Sanity checks against the statement's worked examples.
@@ -78,6 +85,19 @@ for (const [code, expected] of traps) {
     ok = false
     console.error(`FAIL trap ${code}: got ${got}, expected ${expected}`)
   }
+}
+console.log(ok ? 'examples OK' : 'examples FAILED')
+if (!ok) process.exit(1)
+
+// Part 2 example: the joined document is one giant barcode (min 16).
+const giantExample = [
+  'rro??', '?g', '?g???', '??r?????', '??g?', '??', 'yy?v?o', '???v',
+  'b?g??', '?y??v?or', '????r?o', '??', '?????', '?r??v?r'
+].join('')
+const gotGiant = minInstructions(giantExample)
+if (gotGiant !== 16) {
+  ok = false
+  console.error(`FAIL giant example: got ${gotGiant}, expected 16`)
 }
 console.log(ok ? 'examples OK' : 'examples FAILED')
 if (!ok) process.exit(1)
