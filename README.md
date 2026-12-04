@@ -6,6 +6,7 @@ Progreso de Zero Dragon — Node.js (sin dependencias).
 |-----|--------|---------|---------|
 | 1 | Dusty Shed | ⭐ | ⭐ |
 | 2 | Fulminating Farmland | ⭐ | ⭐ |
+| 3 | Foggy Forest | ⭐ | ⭐ |
 
 ## Estructura
 
