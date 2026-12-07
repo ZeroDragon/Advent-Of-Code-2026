@@ -11,7 +11,8 @@
     "day02": "node day02/solution.mjs",
     "day03": "node day03/solution.mjs",
     "day04": "node day04/solution.mjs",
-    "day05": "node day05/solution.mjs"
+    "day05": "node day05/solution.mjs",
+    "day06": "node day06/solution.mjs"
   },
   "engines": {
     "node": ">=20"
