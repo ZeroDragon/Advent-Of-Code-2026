@@ -19,4 +19,16 @@ coincidir; las que quedan sin resolver por ciclos o huecos se ignoran).
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+El barril está enterrado bajo una **X gigante**. El documento nunca define
+una ubicación `X` (solo una regla la *referencia* — `NP is +7,-216 from X` —
+sin resolverla jamás); modelar el documento como sistema afín deja a X como
+variable libre. La pista es "check your location instructions **again**":
+volver a las instrucciones del ENUNCIADO, cuyo template dice literalmente
+`X is at 123,456`. La X "gigante" está en coordenadas lejanas, tal como el
+ejemplo del formato.
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
+
+(lección: si un sistema queda subdeterminado, releer el enunciado — la
+respuesta puede estar en la descripción de los formatos, no en el input)
