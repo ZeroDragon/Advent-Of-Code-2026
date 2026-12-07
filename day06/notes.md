@@ -18,4 +18,17 @@ de la rejilla.
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+No se conoce la orientación de la rejilla, pero las luces 1, 2 y 3 van en
+coordenadas fijas (47,30 / 29,59 / 56,35). Hay que reportar las coordenadas
+de la luz con ID 2026.
+
+- Asignar coordenadas abstractas a todos los nodos con las dos BFS
+  (r = (d₁+d₂−(N−1))/2, c = d₁−r; la esquina A actúa como origen).
+- La orientación real es una de las 8 transformaciones dihedrales
+  (4 rotaciones × reflejo) + traslación: se prueba cada una hasta que
+  mapea las 3 anclas a sus coordenadas dadas, y se aplica a la luz 2026.
+- Ejemplo del enunciado: con ID1→(11,20), ID2→(10,22), ID3→(12,20),
+  la luz 7 termina en (12,22).
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
