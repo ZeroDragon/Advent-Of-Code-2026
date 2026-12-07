@@ -42,12 +42,35 @@ function reachableSum (btns, maxPresses) {
   return { sum, count: seen.size }
 }
 
+function reachableSumCapped (btns, maxValue) {
+  // Unlimited presses, but the screen shows at most 4 digits: any button
+  // that would exceed the cap does NOTHING (state stays unchanged).
+  const seen = new Set([0])
+  let frontier = [0]
+  while (frontier.length > 0) {
+    const nextFrontier = []
+    for (const v of frontier) {
+      for (const b of btns) {
+        const nv = apply(v, b)
+        if (nv !== v && nv <= maxValue && !seen.has(nv)) {
+          seen.add(nv)
+          nextFrontier.push(nv)
+        }
+      }
+    }
+    frontier = nextFrontier
+  }
+  let sum = 0
+  for (const v of seen) sum += v
+  return { sum, count: seen.size }
+}
+
 function part1 () {
   return reachableSum(buttons, 3).sum
 }
 
 function part2 () {
-  return null // TODO: se desbloquea al resolver la parte 1
+  return reachableSumCapped(buttons, 9999).sum
 }
 
 // Sanity check against the statement's worked example.
@@ -58,6 +81,14 @@ if (ex.sum !== 4268 || ex.count !== 22) {
   process.exit(1)
 }
 console.log('example OK (sum 4268, 22 values)')
+
+// Part 2 example: unlimited presses with a 4-digit display cap.
+const ex2 = reachableSumCapped(exampleButtons, 9999)
+if (ex2.sum !== 35332647) {
+  console.error(`FAIL part2 example: got sum ${ex2.sum}, count ${ex2.count}; expected 35332647`)
+  process.exit(1)
+}
+console.log(`part2 example OK (sum 35332647, ${ex2.count} values)`)
 
 const part = process.argv[2] === '2' ? 2 : 1
 console.log(part === 1 ? part1() : part2())

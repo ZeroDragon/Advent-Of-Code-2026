@@ -24,4 +24,14 @@ Botones posibles:
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+Pulsaciones **ilimitadas**, pero la pantalla solo muestra **4 dígitos**:
+si un botón produciría un valor > 9999, no hace nada (el estado queda igual).
+
+- BFs hasta cerrar sobre 0..9999 con 9 botones (~90k transiciones).
+- Ejemplo del enunciado: con los botones del ejemplo y tope de 4 dígitos,
+  la suma de todos los distintos es 35332647 (8040 valores en ese caso).
+- Pregunta: ¿suma de todos los números alcanzables con cualquier cantidad
+  de pulsaciones?
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
