@@ -17,4 +17,15 @@ algoritmo de extensión:
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+El start sube **+100000000000000** (10¹⁴) — simular es imposible. Pero el
+carácter en la posición global p (creado en el paso N, offset de bloque
+q = p − L_{N−1}) es el carácter en la posición **2N − q** de la cadena
+*anterior*, y 2N − q < p siempre → recursión con memoización que llega al
+seed en ~10 niveles (BigInt).
+
+- Ejemplo de la parte 2: seed `abcde`, start 10¹⁴+60, length 8 →
+  `edebcaac` (valida la recursión contra el enunciado).
+- Pregunta: ¿nueva contraseña?
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
