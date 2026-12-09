@@ -27,7 +27,22 @@ por propagación de restricciones.
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+Reparar TODOS los `.` para que las trazas formen **un solo circuito
+cerrado** (conexiones mutuas y un único ciclo con todas las trazas).
+
+- Backtracking con:
+  - Consistencia de arco sobre aristas punto-punto: si TODAS las formas
+    candidatas de A apuntan a B, B debe conectar de vuelta; si NINGUNA lo
+    hace, B no puede apuntar a A.
+  - Selección MRV (menos candidatos, más vecinos asignados).
+  - Union-find con rollback sobre las aristas usadas: si una arista cierra
+    un ciclo antes de usar las T aristas totales (T = trazas), es un ciclo
+    prematuro → podar.
+- `verifyLoop` verifica el tablero final: sin `.`, conexiones mutuas,
+  grado 2 en cada traza, una sola componente (flood fill).
+- Ejemplos: 6×6 → 662985, 10×10 → 2663193 (tableros idénticos a los del
+  enunciado).
+- 1997 puntos restantes tras la parte 1; resuelto en ~0.6 s.
 
 > Las respuestas numéricas no se registran en el repo (solo aquí en la
 > sesión de trabajo); la tabla del README marca estrellas.
