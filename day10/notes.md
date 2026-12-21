@@ -16,4 +16,19 @@ región es el **total de instrucciones**.
 
 ## Parte 2
 
-_Se desbloquea al resolver la parte 1._
+**Modo broadcast**: cada instrucción se envía al grupo entero — todos los
+robots intentan moverse a la vez (cada uno si su tile destino es caminable y
+queda libre al final del tick; los de un refugio también obedecen y pueden
+salir). Objetivo: todos en refugios (distintos) a la vez.
+
+- BFS/A\* sobre estados conjuntos (conjunto ordenado de celdas ocupadas;
+  los robots son idénticos). Heurística: **bottleneck assignment** — la
+  asignación inyectiva robot→refugio que minimiza la distancia máxima;
+  admisible y consistente (un tick mueve cada robot ≤ 1 paso).
+- Competencias por el mismo tile generan ramas; swaps simultáneos se
+  permiten (nadie comparte celda en ningún instante).
+- Ejemplo del enunciado: 21 · 16 · 34 = 11424.
+- Pregunta: ¿producto de los mínimos en modo broadcast?
+
+> Las respuestas numéricas no se registran en el repo (solo aquí en la
+> sesión de trabajo); la tabla del README marca estrellas.
