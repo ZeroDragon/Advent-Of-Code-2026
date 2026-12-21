@@ -8,6 +8,12 @@ Progreso de Zero Dragon — Node.js (sin dependencias).
 | 2 | Fulminating Farmland | ⭐ | ⭐ |
 | 3 | Foggy Forest | ⭐ | ⭐ |
 | 4 | Perilous Pier | ⭐ | ⭐ |
+| 5 | Rhythmic Factory | ⭐ | ⭐ |
+| 6 | Obscured Airfield | ⭐ | ⭐ |
+| 7 | Lava Flows | ⭐ | ⭐ |
+| 8 | Word Pass | ⭐ | ⭐ |
+| 9 | Peaceful Parlor | ⭐ | ⭐ |
+| 10 | Icy Expanse | ⭐ | |
 
 ## Estructura
 
