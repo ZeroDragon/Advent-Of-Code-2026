@@ -132,11 +132,11 @@ function part1 () {
 
 function broadcastStep (grid, robots, dir) {
   // Broadcast: every robot moves one cell in `dir` if it is able to do so;
-  // otherwise it stays. A robot is "able" when its target is inside the map,
-  // not a crystal, and not simultaneously occupied at tick-end by another
-  // robot (chains resolve transitively: a robot moving away frees its cell).
-  // Returns the list of distinct successor states (usually 1; more when two
-  // robots compete for the same free cell).
+  // otherwise it stays. A robot is "able" when its target is inside the map
+  // and not a crystal. Two robots may never occupy the same tile at tick
+  // end (puzzle rule), so movers compete for a tile: branch on who gets it
+  // (and on both staying). A mover frees its tile for followers (chains).
+  // Returns the list of distinct successor states.
   const H = grid.length
   const W = grid[0].length
   const [dr, dc] = dir
@@ -148,20 +148,18 @@ function broadcastStep (grid, robots, dir) {
       ? [nr, nc]
       : [r, c]
   })
-  const blocked = new Array(n).fill(false)
-  for (let i = 0; i < n; i++) {
-    if (want[i][0] === robots[i][0] && want[i][1] === robots[i][1]) blocked[i] = true
-  }
-  const settle = (blocked) => {
-    // transitive: a mover whose target is held by a stayer is blocked
+  const out = []
+  const seen = new Set()
+  const rec = (blocked) => {
+    // settle transitively: a mover's tile is only free if it really moves
     let changed = true
     while (changed) {
       changed = false
       for (let i = 0; i < n; i++) {
         if (blocked[i]) continue
+        const t = want[i].join(',')
         for (let j = 0; j < n; j++) {
-          if (i === j || blocked[j]) continue
-          if (robots[j][0] === want[i][0] && robots[j][1] === want[i][1]) {
+          if (blocked[j] && robots[j].join(',') === t) {
             blocked[i] = true
             changed = true
             break
@@ -169,41 +167,39 @@ function broadcastStep (grid, robots, dir) {
         }
       }
     }
-  }
-  const results = []
-  const resolve = (blocked, depth) => {
-    settle(blocked)
     // find a competing pair: two movers with the same target
     for (let i = 0; i < n; i++) {
       if (blocked[i]) continue
       for (let j = i + 1; j < n; j++) {
         if (blocked[j]) continue
         if (want[i][0] === want[j][0] && want[i][1] === want[j][1]) {
-          if (depth > 20) return
-          // branch: i gets the cell (j stays), then j gets it (i stays)
-          for (const winner of [i, j]) {
-            const b2 = blocked.slice()
-            b2[winner === i ? j : i] = true
-            resolve(b2, depth + 1)
-          }
+          if (out.length > 64) return
+          // branch: i gets the tile, j gets it, or both stay put
+          let b = blocked.slice()
+          b[j] = true
+          rec(b)
+          b = blocked.slice()
+          b[i] = true
+          rec(b)
+          b = blocked.slice()
+          b[i] = true
+          b[j] = true
+          rec(b)
           return
         }
       }
     }
     const next = robots.map((p, i) => blocked[i] ? p : want[i])
-    const key = next.map(p => p.join(',')).join(';')
-    if (!results.some(k => k === key)) results.push(next)
+    // no-overlap invariant (swaps are fine: nobody shares a tile)
+    const cells = new Set(next.map(p => p.join(',')))
+    if (cells.size !== n) return
+    const k = next.map(p => p.join(',')).join(';')
+    if (!seen.has(k)) {
+      seen.add(k)
+      out.push(next)
+    }
   }
-  resolve(blocked.slice(), 0)
-  // dedupe + verify no overlap
-  const seen = new Set()
-  const out = []
-  for (const st of results) {
-    const k = st.map(p => p.join(',')).join(';')
-    if (seen.has(k)) continue
-    seen.add(k)
-    out.push(st)
-  }
+  rec(new Array(n).fill(false))
   return out
 }
 
@@ -218,13 +214,20 @@ function bfsBroadcast (grid, starts, cap = 4000) {
   const idx = (r, c) => r * W + c
   const cell = i => [Math.floor(i / W), i % W]
 
-  // per-cell BFS distance from each shelter (for the assignment costs)
+  // heuristic: bottleneck assignment — the minimum over injective
+  // robot->shelter assignments of the MAXIMUM robot->shelter distance.
+  // The goal requires every robot in its own (distinct) shelter, so the
+  // injective restriction is required; h is admissible (each robot needs
+  // at least its assigned distance within k instructions) and consistent
+  // (one broadcast instruction moves every robot at most one step).
+  // Per-cell distance to each shelter, via one BFS per shelter.
   const shelters = []
   grid.forEach((row, r) => {
     for (let c = 0; c < row.length; c++) if (row[c] === 'S') shelters.push(idx(r, c))
   })
-  const shelterDists = shelters.map(s => {
-    const dist = new Array(H * W).fill(Infinity)
+  const INF = Infinity
+  const distToShelter = (s) => {
+    const dist = new Array(H * W).fill(INF)
     dist[s] = 0
     let frontier = [s]
     while (frontier.length > 0) {
@@ -235,7 +238,7 @@ function bfsBroadcast (grid, starts, cap = 4000) {
           const nr = r + dr
           const nc = c + dc
           if (nr < 0 || nr >= H || nc < 0 || nc >= W) continue
-          if (grid[nr][nc] === '#' || dist[idx(nr, nc)] !== Infinity) continue
+          if (grid[nr][nc] === '#' || dist[idx(nr, nc)] !== INF) continue
           dist[idx(nr, nc)] = dist[i] + 1
           next.push(idx(nr, nc))
         }
@@ -243,35 +246,34 @@ function bfsBroadcast (grid, starts, cap = 4000) {
       frontier = next
     }
     return dist
-  })
+  }
+  const shelterDists = shelters.map(distToShelter)
 
-  // bottleneck assignment: min over injective assignments of max distance
-  function bottleneck (state) {
+  // smallest t such that the bipartite graph {edges with dist <= t} has a
+  // perfect matching (Kuhn's algorithm per threshold)
+  const bottleneck = (state) => {
     const n = state.length
     const m = shelters.length
-    if (n > m) return Infinity
-    const edges = [] // [i, j, dist]
+    if (n > m) return INF
+    const edges = []
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < m; j++) {
         const d = shelterDists[j][state[i]]
-        if (d !== Infinity) edges.push([i, j, d])
+        if (d !== INF) edges.push([i, j, d])
       }
     }
-    if (edges.length < n) return Infinity
-    const dists = [...new Set(edges.map(e => e[2]))].sort((a, b) => a - b)
-    // binary search the smallest threshold with a perfect matching
-    let lo = 0
-    let hi = dists.length - 1
-    const hasMatching = (t) => {
+    if (edges.length < n) return INF
+    const thresholds = [...new Set(edges.map(e => e[2]))].sort((a, b) => a - b)
+    const matchable = (t) => {
       const adj = new Map()
       for (const [i, j, d] of edges) {
-        if (d <= dists[t]) {
+        if (d <= thresholds[t]) {
           if (!adj.has(i)) adj.set(i, [])
           adj.get(i).push(j)
         }
       }
       if (adj.size < n) return false
-      const matchR = new Map() // shelter j -> robot i
+      const matchR = new Map()
       const tryKuhn = (i, visited) => {
         const list = adj.get(i) ?? []
         for (const j of list) {
@@ -289,13 +291,15 @@ function bfsBroadcast (grid, starts, cap = 4000) {
       }
       return true
     }
-    if (!hasMatching(dists.length - 1)) return Infinity
+    if (!matchable(thresholds.length - 1)) return INF
+    let lo = 0
+    let hi = thresholds.length - 1
     while (lo < hi) {
       const mid = (lo + hi) >> 1
-      if (hasMatching(mid)) hi = mid
+      if (matchable(mid)) hi = mid
       else lo = mid + 1
     }
-    return dists[lo]
+    return thresholds[lo]
   }
 
   const key = s => s.join(',')
@@ -335,24 +339,28 @@ function bfsBroadcast (grid, starts, cap = 4000) {
 
   const start = starts.map(([r, c]) => idx(r, c)).sort((a, b) => a - b)
   if (isGoal(start)) return 0
-  const visited = new Set([key(start)])
+  // best-g per state (NOT a hard closed set): a state can be first
+  // generated via a worse path, so we must allow re-generation with a
+  // better g and skip stale heap entries on pop. Marking visited at
+  // generation time breaks optimality even with a consistent heuristic.
+  const bestG = new Map([[key(start), 0]])
   heapPush(bottleneck(start), start, 0)
   let expanded = 0
   while (heap.length > 0) {
     const { state, g } = heapPop()
-    if (g > cap) return -1
+    const k0 = key(state)
+    if (g > bestG.get(k0)) continue // stale heap entry
     expanded++
     if (expanded > 3000000) throw new Error('A*: demasiado grande')
     if (isGoal(state)) return g
-    // stale entry check via visited g? skip: re-generate check below
     for (const dir of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       for (const ns of broadcastStep(grid, state.map(cell), dir)) {
         const packed = ns.map(([r, c]) => idx(r, c)).sort((a, b) => a - b)
         const k = key(packed)
-        if (visited.has(k)) continue
-        visited.add(k)
         const ng = g + 1
-        if (ng > cap) continue
+        const known = bestG.get(k)
+        if (known !== undefined && ng >= known) continue
+        bestG.set(k, ng)
         const nh = bottleneck(packed)
         if (nh === Infinity || ng + nh > cap) continue
         heapPush(ng + nh, packed, ng)
