@@ -13,7 +13,7 @@ Progreso de Zero Dragon — Node.js (sin dependencias).
 | 7 | Lava Flows | ⭐ | ⭐ |
 | 8 | Word Pass | ⭐ | ⭐ |
 | 9 | Peaceful Parlor | ⭐ | ⭐ |
-| 10 | Icy Expanse | ⭐ | |
+| 10 | Icy Expanse | ⭐ | ⭐ |
 
 ## Estructura
 
